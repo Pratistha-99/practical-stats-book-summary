@@ -1,0 +1,983 @@
+import numpy as np
+from scipy import stats
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# ===================================================================
+#                 EXPLORATORY DATA ANALYSIS (EDA) NOTES
+# ===================================================================
+"""
+This file is meant to be a PERSONAL STUDY + REVISION FILE.
+
+Goal:
+- Keep theory + code together
+- Understand what each statistical idea means
+- Know when to use which metric / plot
+- Maintain a reusable Python reference for future projects
+
+Libraries used:
+- NumPy      -> numerical operations
+- SciPy      -> statistical functions
+- Pandas     -> tabular data handling
+- Matplotlib -> base plotting
+- Seaborn    -> better statistical visualisation
+
+Important note:
+This file is written like "learning notes in code form", so comments are
+intentionally detailed instead of minimal.
+"""
+
+# ===================================================================
+# 1. MEASURE OF CENTRAL TENDENCY / ESTIMATE OF LOCATION
+# ===================================================================
+"""
+Central tendency answers:
+
+👉 "Where is the center of the data?"
+👉 "What is the typical value?"
+
+The most common measures are:
+1. Mean
+2. Trimmed Mean
+3. Median
+4. Weighted Mean
+
+Important intuition:
+- Mean uses every value fully
+- Median focuses on the middle
+- Trimmed mean reduces outlier influence
+- Weighted mean gives different importance to values
+"""
+
+data = np.array([1, 10, 16, 19, 22, 25, 28, 33, 78, 100])
+weights = np.array([10, 5, 3, 4, 7, 6, 2, 8, 1, 9])
+
+print("Original data:", data)
+
+# ---------------------------------------------------
+# Mean
+# ---------------------------------------------------
+"""
+Mean = arithmetic average
+
+Formula:
+    mean = sum(all values) / number of values
+
+Use when:
+- Data is roughly symmetric
+- No strong outliers
+- You want the overall average
+
+Weakness:
+- Very sensitive to outliers
+- A few extreme values can pull the mean heavily
+"""
+mean_value = np.mean(data)
+print("Mean:", mean_value)
+
+# ---------------------------------------------------
+# Trimmed Mean
+# ---------------------------------------------------
+"""
+Trimmed mean removes some % of the lowest and highest values,
+then computes the mean on the remaining values.
+
+stats.trim_mean(data, 0.2)
+means:
+- remove 20% from the lower side
+- remove 20% from the upper side
+- then calculate mean
+
+Use when:
+- Data has outliers
+- You still want something "mean-like"
+- You want more robustness than regular mean
+"""
+trimmed_mean_value = stats.trim_mean(data, 0.2)
+print("Trimmed Mean (20%):", trimmed_mean_value)
+
+# ---------------------------------------------------
+# Median
+# ---------------------------------------------------
+"""
+Median = middle value after sorting
+
+If n is odd  -> exact middle value
+If n is even -> average of the two middle values
+
+Use when:
+- Distribution is skewed
+- Outliers exist
+- You want a robust center
+
+Classic example:
+Income / house prices / salaries often use median,
+because mean gets distorted by very rich values.
+"""
+median_value = np.median(data)
+print("Median:", median_value)
+
+# ---------------------------------------------------
+# Weighted Mean
+# ---------------------------------------------------
+"""
+Weighted mean is used when each observation does not contribute equally.
+
+Formula:
+    weighted mean = sum(value * weight) / sum(weights)
+
+Use when:
+- Some observations are more important than others
+- Probabilities are involved
+- Survey data / portfolio data / expected value scenarios
+
+Examples:
+- GPA calculation
+- Expected return
+- Survey responses with weights
+"""
+weighted_mean_value = np.average(data, weights=weights)
+print("Weighted Mean:", weighted_mean_value)
+
+"""
+Quick interpretation:
+If mean > median  -> often right-skewed data
+If mean < median  -> often left-skewed data
+If mean ≈ median  -> often symmetric data
+
+In this dataset, extreme high values like 78 and 100
+pull the mean upward.
+"""
+
+# ===================================================================
+# 2. ESTIMATE OF VARIANCE / MEASURE OF SPREAD
+# ===================================================================
+"""
+Spread answers:
+
+👉 "How dispersed is the data?"
+👉 "How far are values from the center?"
+👉 "Is the data tightly packed or highly scattered?"
+
+Important:
+Two datasets can have the same mean but completely different spread.
+
+Common measures:
+1. Range
+2. Variance
+3. Standard Deviation
+4. Mean Absolute Deviation (MAD)
+5. Percentiles / Quantiles
+6. Interquartile Range (IQR)
+
+Practical guide:
+- Normal data            -> Standard Deviation
+- Skewed / outliers      -> IQR / percentiles
+- Need interpretability  -> MAD
+- Mathematical modelling -> Variance
+- Quick extreme spread   -> Range
+"""
+
+spread_data = np.array([12, 15, 18, 21, 24, 30, 100])
+print("\nSpread data:", spread_data)
+
+# ---------------------------------------------------
+# Range
+# ---------------------------------------------------
+"""
+Range = max(data) - min(data)
+
+Very simple measure of spread.
+
+Use when:
+- You need a quick idea of total spread
+
+Weakness:
+- Depends only on 2 values (min and max)
+- Very sensitive to outliers
+"""
+range_value = np.max(spread_data) - np.min(spread_data)
+print("Range:", range_value)
+
+# ---------------------------------------------------
+# Variance
+# ---------------------------------------------------
+"""
+Variance measures average squared deviation from the mean.
+
+Population variance formula:
+    var = sum((x - mean)^2) / n
+
+Sample variance formula:
+    var = sum((x - sample_mean)^2) / (n - 1)
+
+Why squared?
+- Keeps negative and positive deviations from canceling
+- Gives more weight to larger deviations
+
+Important:
+Variance is harder to interpret directly because units are squared.
+Example:
+If data is in "marks", variance is in "marks^2"
+
+ddof=0 -> population variance
+ddof=1 -> sample variance (more common in inferential statistics)
+"""
+
+# Population variance
+pop_variance = np.var(spread_data)
+print("Population Variance:", pop_variance)
+
+# Sample variance
+sample_variance = np.var(spread_data, ddof=1)
+print("Sample Variance:", sample_variance)
+
+# ---------------------------------------------------
+# Standard Deviation
+# ---------------------------------------------------
+"""
+Standard deviation = sqrt(variance)
+
+This puts spread back into the original unit of data,
+so it is easier to interpret than variance.
+
+Use when:
+- Data is roughly normal
+- Mean is meaningful
+- You want the most standard spread metric
+
+Rule of thumb for normal distribution:
+- ~68% data within 1 SD of mean
+- ~95% data within 2 SD
+- ~99.7% data within 3 SD
+"""
+pop_sd = np.std(spread_data)
+sample_sd = np.std(spread_data, ddof=1)
+print("Population Standard Deviation:", pop_sd)
+print("Sample Standard Deviation:", sample_sd)
+
+# ---------------------------------------------------
+# Mean Absolute Deviation (MAD)
+# ---------------------------------------------------
+"""
+MAD = average absolute distance from the mean
+
+Formula:
+    MAD = mean( |x - mean| )
+
+Why use it?
+- Easier to explain than variance
+- Doesn't square deviations
+- Good for practical interpretation
+
+Note:
+This is NOT the same as the robust statistic
+"Median Absolute Deviation" unless explicitly computed that way.
+"""
+mad = np.mean(np.abs(spread_data - np.mean(spread_data)))
+print("Mean Absolute Deviation (from mean):", mad)
+
+# ---------------------------------------------------
+# Percentiles
+# ---------------------------------------------------
+"""
+Percentiles divide data into 100 equal parts.
+
+Example:
+- 25th percentile -> 25% of data is below that value
+- 50th percentile -> median
+- 75th percentile -> 75% of data is below that value
+
+Use when:
+- You want to understand relative standing
+- Distribution is skewed
+- You need threshold analysis
+"""
+percentiles = np.percentile(spread_data, [10, 20, 30, 40, 50])
+print("Percentiles [10,20,30,40,50]:", percentiles)
+
+# ---------------------------------------------------
+# Quantiles
+# ---------------------------------------------------
+"""
+Quantiles are similar to percentiles, but use probability scale 0 to 1.
+
+Examples:
+0.25 quantile = 25th percentile
+0.50 quantile = median
+0.75 quantile = 75th percentile
+
+NumPy:
+- np.percentile -> scale 0 to 100
+- np.quantile   -> scale 0 to 1
+"""
+quantiles = np.quantile(spread_data, [0.1, 0.2, 0.3, 0.4, 0.5])
+print("Quantiles [0.1,0.2,0.3,0.4,0.5]:", quantiles)
+
+# ---------------------------------------------------
+# Interquartile Range (IQR)
+# ---------------------------------------------------
+"""
+IQR = Q3 - Q1
+
+Where:
+- Q1 = 25th percentile
+- Q3 = 75th percentile
+
+Interpretation:
+IQR measures the spread of the middle 50% of data.
+
+Use when:
+- Data is skewed
+- Outliers exist
+- You want a robust spread measure
+
+Boxplot outlier rule:
+Lower fence = Q1 - 1.5 * IQR
+Upper fence = Q3 + 1.5 * IQR
+Values outside these are often treated as outliers.
+"""
+q1 = np.percentile(spread_data, 25)
+q3 = np.percentile(spread_data, 75)
+iqr = q3 - q1
+print("Q1:", q1)
+print("Q3:", q3)
+print("IQR:", iqr)
+
+# ---------------------------------------------------
+# NumPy percentile vs Pandas quantile
+# ---------------------------------------------------
+"""
+NumPy:
+- percentile uses percentage scale
+Pandas:
+- quantile uses decimal scale
+
+Example:
+70th percentile in NumPy == 0.70 quantile in Pandas
+"""
+print("70th percentile using NumPy:", np.percentile(spread_data, 70))
+
+spread_series = pd.Series(spread_data)
+print("0.70 quantile using Pandas:", spread_series.quantile(0.70))
+
+# ===================================================================
+# 3. EXPLORING DATA DISTRIBUTION
+# ===================================================================
+"""
+Distribution analysis answers:
+
+👉 How are values distributed?
+👉 Is the data symmetric or skewed?
+👉 Are there outliers?
+👉 Is there one peak or multiple peaks?
+👉 How spread out is the data?
+
+Main tools:
+1. Percentiles
+2. Boxplot
+3. Frequency Tables
+4. Histogram
+5. Density Estimate (KDE)
+"""
+
+# Generated random data for practice
+np.random.seed(42)  # makes output reproducible
+population = np.random.randint(500_000, 10_000_000, 50)
+
+print("\nPopulation sample:", population)
+
+# ---------------------------------------------------
+# Percentile summary
+# ---------------------------------------------------
+"""
+A percentile summary gives a quick numerical picture of the distribution.
+"""
+population_percentiles = np.percentile(population, [5, 25, 50, 75, 95])
+print("Population Percentiles [5,25,50,75,95]:", population_percentiles)
+
+"""
+Example reading:
+- 50th percentile -> median
+- 5th percentile  -> lower tail
+- 95th percentile -> upper tail
+
+If 95th percentile is much farther from the median than 5th percentile,
+the data may be right-skewed.
+"""
+
+# ---------------------------------------------------
+# Boxplot
+# ---------------------------------------------------
+"""
+Boxplot shows:
+- median
+- Q1 and Q3
+- whiskers
+- possible outliers
+
+Why useful?
+- Quick summary of spread + skew + outliers
+- Excellent for comparing multiple groups
+"""
+plt.boxplot(population)
+plt.title("Boxplot of Population")
+plt.ylabel("Population")
+plt.show()
+
+# ---------------------------------------------------
+# Frequency Tables
+# ---------------------------------------------------
+"""
+Frequency tables group values into bins and count how many observations
+fall in each bin.
+
+Two important approaches:
+1. pd.cut()  -> Equal WIDTH bins
+2. pd.qcut() -> Equal FREQUENCY bins
+"""
+
+# ---------------------------------------------------
+# pd.cut() -> Equal WIDTH bins
+# ---------------------------------------------------
+"""
+pd.cut() splits the range into equal-size intervals.
+
+Important:
+- Bin width is same
+- Observation count per bin can differ
+
+Use when:
+- Actual value ranges matter
+- Business thresholds matter
+- You want histogram-like grouping
+
+Example:
+Salary ranges, age groups, price bands
+"""
+cut_result = pd.cut(population, bins=5)
+print("\nEqual Width Bins using pd.cut():")
+print(cut_result.value_counts().sort_index())
+
+# ---------------------------------------------------
+# pd.qcut() -> Equal FREQUENCY bins
+# ---------------------------------------------------
+"""
+pd.qcut() splits data so each bin has roughly the same number of observations.
+
+Important:
+- Frequency per bin is similar
+- Width of bins can differ
+
+Use when:
+- Ranking
+- Customer segmentation
+- Risk buckets
+- Percentile analysis
+
+Example:
+Top 20%, bottom 20%, middle groups, etc.
+"""
+qcut_result = pd.qcut(population, q=5)
+print("\nEqual Frequency Bins using pd.qcut():")
+print(qcut_result.value_counts().sort_index())
+
+# ---------------------------------------------------
+# Histogram
+# ---------------------------------------------------
+"""
+Histogram visualises frequency distribution for numerical data.
+
+What it tells:
+- where values are concentrated
+- how spread out the data is
+- whether skew exists
+- whether multiple peaks exist
+
+Important:
+Histogram is for CONTINUOUS / NUMERICAL data.
+Not for categorical comparison.
+"""
+plt.hist(population, bins=10)
+plt.title("Histogram of Population")
+plt.xlabel("Value")
+plt.ylabel("Frequency")
+plt.show()
+
+# ---------------------------------------------------
+# Density Estimate / KDE
+# ---------------------------------------------------
+"""
+KDE = Kernel Density Estimate
+
+This is a smooth version of a histogram.
+It helps see the distribution shape more clearly.
+
+What it shows:
+- peaks (modes)
+- skewness
+- concentration regions
+
+Important:
+KDE is a smoothed estimate, not exact frequency bars.
+"""
+sns.kdeplot(population)
+plt.title("Density Estimate of Population")
+plt.xlabel("Population")
+plt.show()
+
+# ---------------------------------------------------
+# Histogram + KDE
+# ---------------------------------------------------
+"""
+Combining histogram + KDE is often the best way to inspect a distribution.
+
+Histogram gives actual frequency structure.
+KDE gives smooth shape.
+"""
+sns.histplot(population, bins=10, kde=True)
+plt.title("Histogram with Density Estimate")
+plt.xlabel("Value")
+plt.ylabel("Frequency")
+plt.show()
+
+"""
+SIMPLE WAY TO READ ANY HISTOGRAM + KDE
+
+Always ask:
+
+1. Where are most bars tall?       -> center / concentration
+2. Where is the curve highest?     -> mode
+3. How wide is the distribution?   -> spread
+4. Which side has longer tail?     -> skewness
+5. How many peaks exist?           -> modality
+
+Example interpretation:
+- Most values may lie between ~3M and ~7M
+- Peak concentration may be around 5M–6M
+- If right tail is longer -> right skew
+"""
+
+# ===================================================================
+# 4. EXPLORING BINARY & CATEGORICAL DATA
+# ===================================================================
+"""
+Categorical data analysis is different from numerical data analysis.
+
+Numerical:
+- histogram
+- boxplot
+- KDE
+
+Categorical:
+- bar chart
+- frequency table
+- proportions
+"""
+
+# ---------------------------------------------------
+# Bar Chart
+# ---------------------------------------------------
+"""
+Histogram vs Bar Plot
+
+Histogram:
+- For numerical continuous data
+- Bars touch
+- Shows distribution over intervals
+
+Bar Plot:
+- For categorical data
+- Bars usually separated
+- Shows comparison between categories
+"""
+dept = ["CS", "Math", "Physics"]
+count = [50, 30, 20]
+
+plt.bar(dept, count, color=["pink", "lightcoral", "skyblue"])
+plt.title("Department Counts")
+plt.xlabel("Department", fontsize=12, fontweight="bold", color="darkgreen")
+plt.ylabel("Size", fontsize=12, fontweight="bold", color="gray")
+plt.tick_params(axis="both", labelsize=8)
+plt.show()
+
+# ---------------------------------------------------
+# Bar Chart using Pandas .plot()
+# ---------------------------------------------------
+"""
+Pandas has built-in plotting wrappers over Matplotlib.
+Good for quick plotting directly from DataFrames.
+"""
+df_bar = pd.DataFrame({
+    "dept": ["CS", "Math", "Physics"],
+    "sales": [50, 80, 35]
+})
+
+print("\nCategorical DataFrame:")
+print(df_bar)
+
+df_bar.plot.bar(x="dept", y="sales", color=["pink", "lightcoral", "skyblue"])
+plt.xlabel("Department", fontsize=12, fontweight="bold", color="darkgreen")
+plt.ylabel("Sales", fontsize=12, fontweight="bold", color="gray")
+plt.tick_params(axis="both", labelsize=8)
+plt.show()
+
+# ---------------------------------------------------
+# Expected Value
+# ---------------------------------------------------
+"""
+Expected Value = probability-weighted average
+
+Formula:
+    E(X) = sum(x * p)
+
+Use when:
+- Outcomes have probabilities
+- You want long-run average expectation
+- Common in probability, finance, games, risk analysis
+"""
+category = np.array([0, 5, 10])
+probs = np.array([0.2, 0.5, 0.3])
+
+# 3 different ways to calculate expected value
+expected_mean_1 = np.sum(category * probs)
+expected_mean_2 = np.dot(probs, category)
+expected_mean_3 = np.average(category, weights=probs)
+
+print("\nExpected Value using sum(value*prob):", expected_mean_1)
+print("Expected Value using dot product:", expected_mean_2)
+print("Expected Value using weighted average:", expected_mean_3)
+
+# ===================================================================
+# 5. CORRELATION
+# ===================================================================
+"""
+Correlation measures strength and direction of linear relationship
+between two numerical variables.
+
+Range:
+- +1  -> perfect positive linear relation
+-  0  -> no linear relation
+- -1  -> perfect negative linear relation
+
+Important:
+Correlation does NOT imply causation.
+"""
+
+# ---------------------------------------------------
+# Simple correlation between 2 variables
+# ---------------------------------------------------
+exam_cor = pd.DataFrame({
+    "hours": [1, 2, 3, 4, 5],
+    "marks": [40, 50, 60, 70, 80]
+})
+
+"""
+As hours increase, marks also increase perfectly here,
+so correlation should be close to +1.
+"""
+print("\nSimple Correlation (hours vs marks):")
+print(exam_cor["hours"].corr(exam_cor["marks"]))
+
+# ---------------------------------------------------
+# Correlation matrix
+# ---------------------------------------------------
+"""
+A correlation matrix shows pairwise correlation between all numerical columns.
+
+Diagonal values are always 1 because each variable is perfectly
+correlated with itself.
+"""
+exam_cor_multi = pd.DataFrame({
+    "hours": [1, 2, 3, 4, 5],
+    "marks": [40, 50, 60, 70, 80],
+    "sleep": [8, 7, 5, 6, 4]
+})
+
+print("\nCorrelation Matrix:")
+print(exam_cor_multi.corr())
+
+# ---------------------------------------------------
+# Heatmap for correlation matrix
+# ---------------------------------------------------
+"""
+Heatmap makes correlation matrix easier to interpret visually.
+
+annot=True displays the actual correlation values inside cells.
+"""
+sns.heatmap(exam_cor_multi.corr(), annot=True)
+plt.title("Correlation Heatmap")
+plt.show()
+
+# ---------------------------------------------------
+# Covariance
+# ---------------------------------------------------
+"""
+Covariance tells whether two variables move together.
+
+Interpretation:
+- Positive covariance -> both tend to move in same direction
+- Negative covariance -> move in opposite directions
+- Near zero           -> weak linear joint movement
+
+Problem:
+Covariance depends on scale / units.
+So it is harder to compare directly.
+
+Correlation is standardized covariance.
+That is why correlation is usually easier to interpret.
+"""
+hours = [1, 2, 3, 4, 5]
+marks = [40, 50, 60, 70, 80]
+
+print("\nCovariance Matrix:")
+print(np.cov(hours, marks))
+
+print("\nCorrelation Coefficient Matrix:")
+print(np.corrcoef(hours, marks))
+
+"""
+LEARNING NOTES
+
+| Feature           | np.corrcoef()    | .corr()                |
+| ----------------- | ---------------- | ---------------------- |
+| Library           | NumPy            | Pandas                 |
+| Data type         | arrays           | DataFrames / Series    |
+| Output            | matrix           | labeled table          |
+| Ease of use       | lower            | higher                 |
+| Methods supported | Pearson only     | Pearson/Spearman/etc.  |
+"""
+
+# ---------------------------------------------------
+# Scatter Plot
+# ---------------------------------------------------
+"""
+Scatter plot is the most basic way to visualise relationship
+between two numerical variables.
+
+Use it to inspect:
+- positive / negative relation
+- non-linearity
+- clusters
+- outliers
+"""
+plt.scatter(hours, marks)
+plt.title("Relationship between Hours Studied and Marks Obtained", fontsize=12)
+plt.xlabel("Hours Studied", fontsize=10)
+plt.ylabel("Marks", fontsize=10)
+plt.tick_params(axis="both")
+plt.show()
+
+# ===================================================================
+# 6. EXPLORING TWO OR MORE VARIABLES
+# ===================================================================
+"""
+Types of analysis:
+
+Univariate Analysis   -> one variable at a time
+Bivariate Analysis    -> two variables together
+Multivariate Analysis -> more than two variables together
+"""
+
+# ---------------------------------------------------
+# 6.1 Two Numerical Variables: Hexagonal Binning
+# ---------------------------------------------------
+"""
+For small data:
+- scatter plot is enough
+
+For large data:
+- scatter plot gets overcrowded
+- many points overlap
+- difficult to see density
+
+Hexbin solves this by grouping nearby points into hexagons
+and showing how many points fall in each region.
+
+Good for:
+- large 2D numerical data
+- density visualisation
+- pattern discovery
+"""
+x = np.random.randn(10000)
+y = np.random.randn(10000)
+
+plt.hexbin(x, y, gridsize=25, cmap="Blues")
+plt.colorbar(label="count")
+plt.title("Hexbin Plot")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.show()
+
+# ---------------------------------------------------
+# 6.2 Contour Plot / 2D KDE
+# ---------------------------------------------------
+"""
+Contour / 2D KDE helps understand smooth density in two dimensions.
+
+Useful for:
+- seeing clusters
+- understanding where points concentrate
+- comparing density structure
+
+Dark / dense area   -> many points concentrated
+Light / sparse area -> few points
+"""
+
+# roughly normal-like cloud
+x = np.random.randn(1000)
+y = np.random.randn(1000)
+
+sns.kdeplot(x=x, y=y, fill=True)
+plt.title("2D KDE Plot - Normal-like Data")
+plt.show()
+
+# more uniform random cloud
+x = np.random.rand(1000)
+y = np.random.rand(1000)
+
+sns.kdeplot(x=x, y=y, fill=True)
+plt.title("2D KDE Plot - Uniform-like Data")
+plt.show()
+
+# ===================================================================
+# 7. TWO CATEGORICAL VARIABLES: CONTINGENCY TABLE
+# ===================================================================
+"""
+When both variables are categorical, we often use a contingency table.
+
+A contingency table shows counts / proportions of combinations.
+
+Example:
+Gender vs Drink
+- How many males drink tea?
+- How many females drink coffee?
+
+Used in:
+- categorical association analysis
+- chi-square test
+"""
+df_cat = pd.DataFrame({
+    "Gender": ["Male", "Male", "Female", "Female"],
+    "Drink": ["Tea", "Coffee", "Tea", "Tea"]
+})
+
+"""
+pd.crosstab():
+Creates the cross-tabulation
+
+normalize='index'
+-> each row sums to 1
+-> gives row percentages
+-> useful to compare distributions within each row category
+"""
+cont_table = pd.crosstab(df_cat["Gender"], df_cat["Drink"], normalize="index")
+print("\nContingency Table (row-normalized):")
+print(cont_table)
+
+# Heatmap for contingency table
+sns.heatmap(cont_table, annot=True)
+plt.title("Contingency Table Heatmap")
+plt.show()
+
+# ===================================================================
+# 8. NUMERICAL VARIABLE + CATEGORICAL STYLE INTERPRETATION
+#    BOXPLOT & VIOLIN PLOT
+# ===================================================================
+"""
+When comparing numerical distributions, boxplots and violin plots
+are very helpful.
+
+Boxplot:
+- compact summary
+- median, quartiles, outliers
+
+Violin plot:
+- boxplot + density shape
+- width shows concentration
+"""
+
+data_violin = [12, 15, 18, 21, 24, 30, 100]
+
+# ---------------------------------------------------
+# Violin Plot
+# ---------------------------------------------------
+"""
+Violin plot interpretation:
+- Wide section   -> many values concentrated there
+- Narrow section -> fewer values
+- showmeans=True -> marks mean
+- showmedians=True -> marks median
+"""
+plt.violinplot(data_violin, showmeans=True, showmedians=True)
+
+# Manually mark mean and median for clarity
+plt.scatter(1, np.mean(data_violin), color="red", s=80, label="Mean")
+plt.scatter(1, np.median(data_violin), color="blue", s=80, label="Median")
+
+plt.title("Violin Plot with Mean and Median")
+plt.legend()
+plt.show()
+
+"""
+Skewness quick rule using mean and median:
+
+| Relation      | Likely Shape                       |
+| ------------- | ---------------------------------- |
+| Mean > Median | Right skew                         |
+| Mean < Median | Left skew                          |
+| Mean ≈ Median | Symmetric (not necessarily normal) |
+
+Why?
+Because the mean gets pulled more strongly by extreme values.
+"""
+
+# ===================================================================
+# 9. FINAL REVISION SUMMARY
+# ===================================================================
+"""
+QUICK MEMORY NOTES
+
+1. CENTRAL TENDENCY
+- Mean            -> average, sensitive to outliers
+- Trimmed Mean    -> robust-ish mean
+- Median          -> best for skew/outliers
+- Weighted Mean   -> when observations have different importance
+
+2. SPREAD
+- Range           -> max - min
+- Variance        -> average squared deviation
+- Standard Dev    -> sqrt(variance), most common
+- MAD             -> average absolute deviation from mean
+- IQR             -> robust spread of middle 50%
+
+3. DISTRIBUTION
+- Percentiles     -> threshold positions
+- Boxplot         -> median, quartiles, outliers
+- Histogram       -> frequency distribution
+- KDE             -> smooth distribution curve
+
+4. BINNING
+- pd.cut()        -> equal width bins
+- pd.qcut()       -> equal frequency bins
+
+5. CATEGORICAL
+- Bar chart       -> compare category counts
+- Crosstab        -> relationship between categorical variables
+
+6. RELATIONSHIPS
+- Scatter plot    -> 2 numerical variables
+- Correlation     -> standardized linear relationship
+- Covariance      -> direction of joint movement, unit dependent
+
+7. LARGE 2D DATA
+- Hexbin          -> better than scatter for dense data
+- 2D KDE          -> smooth contour density
+
+8. SHAPE
+- Mean > Median   -> right skew
+- Mean < Median   -> left skew
+"""
+
+print("\n✅ End of detailed EDA/stats notes file")
